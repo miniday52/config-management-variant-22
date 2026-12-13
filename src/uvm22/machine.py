@@ -18,8 +18,9 @@ def execute_instruction(instruction: Instruction, memory: dict[int, int]) -> Non
         case Opcode.WRITE:
             destination, source = instruction.operands
             memory[destination] = memory.get(source, 0)
-        case opcode:
-            raise ValueError(f"команда {opcode.name} пока не исполняется")
+        case Opcode.MIN:
+            left, right, destination = instruction.operands
+            memory[destination] = min(memory.get(left, 0), memory.get(right, 0))
 
 
 def run_program(code: bytes) -> dict[int, int]:
