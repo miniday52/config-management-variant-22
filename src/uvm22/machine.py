@@ -6,7 +6,9 @@ from .isa import Instruction, Opcode
 from .machine_code import decode_program
 
 
-def execute_instruction(instruction: Instruction, memory: dict[int, int]) -> None:
+def execute_instruction(
+    instruction: Instruction, memory: dict[int, int]
+) -> None:
     """Выполнить команду над памятью данных."""
     match instruction.spec.opcode:
         case Opcode.LOAD:
@@ -31,7 +33,9 @@ def run_program(code: bytes) -> dict[int, int]:
     return memory
 
 
-def write_dump(memory: dict[int, int], output: TextIO, start: int, end: int) -> None:
+def write_dump(
+    memory: dict[int, int], output: TextIO, start: int, end: int
+) -> None:
     """Записать в JSON значения всех адресов в диапазоне от start до end."""
     output.write("{\n")
     for address in range(start, end):

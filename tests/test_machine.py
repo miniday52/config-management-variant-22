@@ -24,8 +24,9 @@ class MachineTest(unittest.TestCase):
 
     def test_copy_array_and_dump(self):
         memory = run_source((PROGRAMS / "copy.asm").read_text(encoding="utf-8"))
-        self.assertEqual([memory[address] for address in range(10, 14)],
-                         [6, 17, 0, 43])
+        self.assertEqual(
+            [memory[address] for address in range(10, 14)], [6, 17, 0, 43]
+        )
         output = io.StringIO()
         write_dump(memory, output, 19, 24)
         self.assertEqual(
@@ -37,11 +38,14 @@ class MachineTest(unittest.TestCase):
         memory = run_source(f"load 4194303, {MAX_ADDRESS}\nread 50, 20")
         output = io.StringIO()
         write_dump(memory, output, MAX_ADDRESS, MAX_ADDRESS)
-        self.assertEqual(json.loads(output.getvalue()), {str(MAX_ADDRESS): 4194303})
+        self.assertEqual(
+            json.loads(output.getvalue()), {str(MAX_ADDRESS): 4194303}
+        )
         self.assertEqual(memory[20], 0)
 
     def test_min_stores_the_smaller_or_equal_operand(self):
         source = (PROGRAMS / "min.asm").read_text(encoding="utf-8")
         memory = run_source(source)
-        self.assertEqual([memory[address] for address in range(10, 13)],
-                         [4, 4, 17])
+        self.assertEqual(
+            [memory[address] for address in range(10, 13)], [4, 4, 17]
+        )

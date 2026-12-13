@@ -13,8 +13,9 @@ class AssemblerTest(unittest.TestCase):
 
     def test_reference_fields(self):
         source = (PROGRAMS / "spec.asm").read_text(encoding="utf-8")
+        instructions = parse_program(source)
         self.assertEqual(
-            [instruction.format_fields() for instruction in parse_program(source)],
+            [instruction.format_fields() for instruction in instructions],
             [
                 "(A=35, B=600, C=897)",
                 "(A=93, B=87, C=65)",
@@ -39,5 +40,6 @@ class AssemblerTest(unittest.TestCase):
         }
         for source, message in cases.items():
             with self.subTest(source=source):
-                with self.assertRaisesRegex(ValueError, f"строка 2: .*{message}"):
+                pattern = f"строка 2: .*{message}"
+                with self.assertRaisesRegex(ValueError, pattern):
                     parse_program(f"; ошибка в следующей строке\n{source}")
