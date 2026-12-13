@@ -4,6 +4,8 @@ import argparse
 from pathlib import Path
 
 from .assembler import parse_program
+from .isa import MAX_ADDRESS
+from .machine import run_program, write_dump
 from .machine_code import encode_instruction
 
 
@@ -18,6 +20,17 @@ def assemble(args: argparse.Namespace) -> None:
             print(", ".join(f"0x{byte:02X}" for byte in command))
 
 
+def run(args: argparse.Namespace) -> None:
+    """Исполнить двоичную программу и сохранить указанный участок памяти."""
+    if not 0 <= args.start <= args.end <= MAX_ADDRESS:
+        raise ValueError(
+            f"диапазон должен удовлетворять 0 <= START <= END <= {MAX_ADDRESS}"
+        )
+    memory = run_program(args.binary.read_bytes())
+    with args.dump.open("w", encoding="utf-8") as output:
+        write_dump(memory, output, args.start, args.end)
+
+
 def main() -> None:
     """Прочитать аргументы и выполнить команду."""
     parser = argparse.ArgumentParser(description="УВМ, вариант 22")
@@ -26,10 +39,18 @@ def main() -> None:
     assembler.add_argument("source", metavar="SOURCE", type=Path)
     assembler.add_argument("output", metavar="OUTPUT", type=Path)
     assembler.add_argument("--test", action="store_true", help="вывести байты")
+    assembler.set_defaults(action=assemble)
+
+    interpreter = commands.add_parser("run", help="выполнить двоичный файл")
+    interpreter.add_argument("binary", metavar="BINARY", type=Path)
+    interpreter.add_argument("dump", metavar="DUMP", type=Path)
+    interpreter.add_argument("start", metavar="START", type=int)
+    interpreter.add_argument("end", metavar="END", type=int)
+    interpreter.set_defaults(action=run)
     args = parser.parse_args()
 
     try:
-        assemble(args)
+        args.action(args)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Ошибка: {error}\n")
 
